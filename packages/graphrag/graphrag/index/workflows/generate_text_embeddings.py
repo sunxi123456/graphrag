@@ -17,6 +17,7 @@ from graphrag.callbacks.workflow_callbacks import WorkflowCallbacks
 from graphrag.config.embeddings import (
     community_full_content_embedding,
     entity_description_embedding,
+    hyperedge_event_embedding,
     text_unit_text_embedding,
 )
 from graphrag.config.models.graph_rag_config import GraphRagConfig
@@ -65,6 +66,11 @@ EMBEDDING_FIELDS: dict[str, EmbeddingFieldConfig] = {
         name=community_full_content_embedding,
         table_name="community_reports",
         embed_column="full_content",
+    ),
+    hyperedge_event_embedding: EmbeddingFieldConfig(
+        name=hyperedge_event_embedding,
+        table_name="hyperedges",
+        embed_column="embedding_text",
     ),
 }
 

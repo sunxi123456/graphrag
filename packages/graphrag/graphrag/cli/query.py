@@ -118,6 +118,9 @@ def run_local_search(
     streaming: bool,
     query: str,
     verbose: bool,
+    retrieval_mode: str | None = None,
+    top_k_hyperedges: int | None = None,
+    hypergraph_expansion_depth: int | None = None,
 ):
     """Perform a local search with a given query.
 
@@ -126,6 +129,17 @@ def run_local_search(
     cli_overrides: dict[str, Any] = {}
     if data_dir:
         cli_overrides["output_storage"] = {"base_dir": str(data_dir)}
+    local_search_overrides: dict[str, Any] = {}
+    if retrieval_mode:
+        local_search_overrides["retrieval_mode"] = retrieval_mode
+    if top_k_hyperedges is not None:
+        local_search_overrides["top_k_hyperedges"] = top_k_hyperedges
+    if hypergraph_expansion_depth is not None:
+        local_search_overrides["hypergraph_expansion_depth"] = (
+            hypergraph_expansion_depth
+        )
+    if local_search_overrides:
+        cli_overrides["local_search"] = local_search_overrides
     config = load_config(
         root_dir=root_dir,
         cli_overrides=cli_overrides,
@@ -142,6 +156,7 @@ def run_local_search(
         ],
         optional_list=[
             "covariates",
+            "hyperedges",
         ],
     )
 
@@ -151,6 +166,7 @@ def run_local_search(
     relationships: pd.DataFrame = dataframe_dict["relationships"]
     entities: pd.DataFrame = dataframe_dict["entities"]
     covariates: pd.DataFrame | None = dataframe_dict["covariates"]
+    hyperedges: pd.DataFrame | None = dataframe_dict["hyperedges"]
 
     if streaming:
 
@@ -173,6 +189,7 @@ def run_local_search(
                 text_units=text_units,
                 relationships=relationships,
                 covariates=covariates,
+                hyperedges=hyperedges,
                 community_level=community_level,
                 response_type=response_type,
                 query=query,
@@ -196,6 +213,7 @@ def run_local_search(
             text_units=text_units,
             relationships=relationships,
             covariates=covariates,
+            hyperedges=hyperedges,
             community_level=community_level,
             response_type=response_type,
             query=query,

@@ -12,6 +12,7 @@ from graphrag.data_model.dfs import (
     covariates_typed,
     documents_typed,
     entities_typed,
+    hyperedges_typed,
     relationships_typed,
     text_units_typed,
 )
@@ -69,3 +70,8 @@ class DataReader:
         """Load and return the documents dataframe with correct types."""
         df = await self._table_provider.read_dataframe("documents")
         return documents_typed(df)
+
+    async def hyperedges(self) -> pd.DataFrame:
+        """Load and return the hyperedges dataframe with correct types."""
+        df = await self._table_provider.read_dataframe("hyperedges")
+        return hyperedges_typed(df)

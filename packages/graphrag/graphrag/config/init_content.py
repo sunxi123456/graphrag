@@ -94,6 +94,10 @@ extract_graph_nlp:
 cluster_graph:
   max_cluster_size: {graphrag_config_defaults.cluster_graph.max_cluster_size}
 
+hypergraph:
+  enabled: {str(graphrag_config_defaults.hypergraph.enabled).lower()}
+  grouping_strategy: "{graphrag_config_defaults.hypergraph.grouping_strategy}" # [chunk, document]
+
 extract_claims:
   enabled: false
   completion_model_id: {graphrag_config_defaults.extract_claims.completion_model_id}
@@ -120,6 +124,11 @@ local_search:
   completion_model_id: {graphrag_config_defaults.local_search.completion_model_id}
   embedding_model_id: {graphrag_config_defaults.local_search.embedding_model_id}
   prompt: "prompts/local_search_system_prompt.txt"
+  retrieval_mode: "{graphrag_config_defaults.local_search.retrieval_mode}" # [graph, hypergraph]
+  hypergraph_prompt: "prompts/hypergraph_search_system_prompt.txt"
+  top_k_hyperedges: {graphrag_config_defaults.local_search.top_k_hyperedges}
+  hypergraph_expansion_depth: {graphrag_config_defaults.local_search.hypergraph_expansion_depth}
+  hypergraph_max_context_hyperedges: {graphrag_config_defaults.local_search.hypergraph_max_context_hyperedges}
 
 global_search:
   completion_model_id: {graphrag_config_defaults.global_search.completion_model_id}

@@ -179,6 +179,16 @@ def _index_cli(
         "--skip-validation",
         help="Skip any preflight validation. Useful when running no LLM steps.",
     ),
+    hypergraph: bool = typer.Option(
+        False,
+        "--hypergraph/--no-hypergraph",
+        help="Enable hypergraph extraction and indexing.",
+    ),
+    hypergraph_grouping_strategy: str | None = typer.Option(
+        None,
+        "--hypergraph-grouping-strategy",
+        help="Hypergraph grouping strategy to use (chunk or document).",
+    ),
 ) -> None:
     """Build a knowledge graph index."""
     from graphrag.cli.index import index_cli
@@ -190,6 +200,8 @@ def _index_cli(
         dry_run=dry_run,
         skip_validation=skip_validation,
         method=method,
+        hypergraph=hypergraph,
+        hypergraph_grouping_strategy=hypergraph_grouping_strategy,
     )
 
 
@@ -229,6 +241,16 @@ def _update_cli(
         "--skip-validation",
         help="Skip any preflight validation. Useful when running no LLM steps.",
     ),
+    hypergraph: bool = typer.Option(
+        False,
+        "--hypergraph/--no-hypergraph",
+        help="Enable hypergraph extraction and indexing.",
+    ),
+    hypergraph_grouping_strategy: str | None = typer.Option(
+        None,
+        "--hypergraph-grouping-strategy",
+        help="Hypergraph grouping strategy to use (chunk or document).",
+    ),
 ) -> None:
     """
     Update an existing knowledge graph index.
@@ -243,6 +265,8 @@ def _update_cli(
         cache=cache,
         skip_validation=skip_validation,
         method=method,
+        hypergraph=hypergraph,
+        hypergraph_grouping_strategy=hypergraph_grouping_strategy,
     )
 
 
@@ -427,6 +451,21 @@ def _query_cli(
         "--streaming/--no-streaming",
         help="Print the response in a streaming manner.",
     ),
+    retrieval_mode: str | None = typer.Option(
+        None,
+        "--retrieval-mode",
+        help="Local search retrieval mode override (graph or hypergraph).",
+    ),
+    top_k_hyperedges: int | None = typer.Option(
+        None,
+        "--top-k-hyperedges",
+        help="Top K hyperedges for hypergraph retrieval mode.",
+    ),
+    hypergraph_expansion_depth: int | None = typer.Option(
+        None,
+        "--hypergraph-expansion-depth",
+        help="Expansion depth (hops) for adjacent hyperedge expansion.",
+    ),
 ) -> None:
     """Query a knowledge graph index."""
     from graphrag.cli.query import (
@@ -446,6 +485,9 @@ def _query_cli(
                 streaming=streaming,
                 query=query,
                 verbose=verbose,
+                retrieval_mode=retrieval_mode,
+                top_k_hyperedges=top_k_hyperedges,
+                hypergraph_expansion_depth=hypergraph_expansion_depth,
             )
         case SearchMethod.GLOBAL:
             run_global_search(

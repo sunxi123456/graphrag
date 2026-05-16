@@ -3,23 +3,29 @@
 
 """A package containing dataframe processing utilities."""
 
+import ast
+import json
 from typing import Any
 
 import pandas as pd
 
 from graphrag.data_model.schemas import (
+    ATTRIBUTES,
     COMMUNITY_CHILDREN,
     COMMUNITY_ID,
     COMMUNITY_LEVEL,
+    CONFIDENCE,
     COVARIATE_IDS,
     EDGE_DEGREE,
     EDGE_WEIGHT,
     ENTITY_IDS,
     FINDINGS,
+    MEMBER_NODE_IDS,
     N_TOKENS,
     NODE_DEGREE,
     NODE_FREQUENCY,
     PERIOD,
+    PROVENANCE,
     RATING,
     RELATIONSHIP_IDS,
     SHORT_ID,
@@ -52,6 +58,24 @@ def split_list_column(value: Any) -> list[Any]:
         items = [item.strip("[] '\"") for item in normalized.split(",")]
         return [item for item in items if item]
     return value
+
+
+def _split_dict_column(value: Any) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str):
+        if not value:
+            return {}
+        try:
+            parsed = json.loads(value)
+            return parsed if isinstance(parsed, dict) else {}
+        except json.JSONDecodeError:
+            try:
+                parsed = ast.literal_eval(value)
+                return parsed if isinstance(parsed, dict) else {}
+            except (ValueError, SyntaxError):
+                return {}
+    return {}
 
 
 # Backward-compatible alias so internal callers keep working.
@@ -149,4 +173,19 @@ def documents_typed(df: pd.DataFrame) -> pd.DataFrame:
     if TEXT_UNIT_IDS in df.columns:
         df[TEXT_UNIT_IDS] = df[TEXT_UNIT_IDS].apply(_split_list_column)
 
+    return df
+
+
+def hyperedges_typed(df: pd.DataFrame) -> pd.DataFrame:
+    """Return the hyperedges dataframe with correctly typed columns."""
+    if SHORT_ID in df.columns:
+        df[SHORT_ID] = _safe_int(df[SHORT_ID], 0)
+    if MEMBER_NODE_IDS in df.columns:
+        df[MEMBER_NODE_IDS] = df[MEMBER_NODE_IDS].apply(_split_list_column)
+    if ATTRIBUTES in df.columns:
+        df[ATTRIBUTES] = df[ATTRIBUTES].apply(_split_dict_column)
+    if PROVENANCE in df.columns:
+        df[PROVENANCE] = df[PROVENANCE].apply(_split_dict_column)
+    if CONFIDENCE in df.columns:
+        df[CONFIDENCE] = df[CONFIDENCE].astype(float)
     return df

@@ -3,6 +3,7 @@
 
 from graphrag.config.embeddings import (
     all_embeddings,
+    hyperedge_event_embedding,
 )
 from graphrag.index.workflows.generate_text_embeddings import (
     run_workflow,
@@ -41,6 +42,8 @@ async def test_generate_text_embeddings():
     parquet_files = context.output_storage.keys()
 
     for field in all_embeddings:
+        if field == hyperedge_event_embedding:
+            continue
         assert f"embeddings.{field}.parquet" in parquet_files
 
     # entity description should always be here, let's assert its format

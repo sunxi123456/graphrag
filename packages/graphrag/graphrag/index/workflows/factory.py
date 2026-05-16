@@ -57,6 +57,7 @@ _standard_workflows = [
     "extract_covariates",
     "create_communities",
     "create_final_text_units",
+    "create_hyperedges",
     "create_community_reports",
     "generate_text_embeddings",
 ]
@@ -68,6 +69,7 @@ _fast_workflows = [
     "finalize_graph",
     "create_communities",
     "create_final_text_units",
+    "create_hyperedges",
     "create_community_reports_text",
     "generate_text_embeddings",
 ]

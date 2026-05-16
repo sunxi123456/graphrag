@@ -275,6 +275,14 @@ def assert_local_search_configs(
     assert actual.top_k_entities == expected.top_k_entities
     assert actual.top_k_relationships == expected.top_k_relationships
     assert actual.max_context_tokens == expected.max_context_tokens
+    assert actual.retrieval_mode == expected.retrieval_mode
+    assert actual.hypergraph_prompt == expected.hypergraph_prompt
+    assert actual.top_k_hyperedges == expected.top_k_hyperedges
+    assert actual.hypergraph_expansion_depth == expected.hypergraph_expansion_depth
+    assert (
+        actual.hypergraph_max_context_hyperedges
+        == expected.hypergraph_max_context_hyperedges
+    )
 
 
 def assert_global_search_configs(
@@ -373,6 +381,8 @@ def assert_graphrag_configs(actual: GraphRagConfig, expected: GraphRagConfig) ->
     assert_extract_claims_configs(actual.extract_claims, expected.extract_claims)
     assert_prune_graph_configs(actual.prune_graph, expected.prune_graph)
     assert_cluster_graph_configs(actual.cluster_graph, expected.cluster_graph)
+    assert actual.hypergraph.enabled == expected.hypergraph.enabled
+    assert actual.hypergraph.grouping_strategy == expected.hypergraph.grouping_strategy
     assert_local_search_configs(actual.local_search, expected.local_search)
     assert_global_search_configs(actual.global_search, expected.global_search)
     assert_drift_search_configs(actual.drift_search, expected.drift_search)

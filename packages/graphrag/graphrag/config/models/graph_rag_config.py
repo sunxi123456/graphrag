@@ -28,6 +28,7 @@ from graphrag.config.models.extract_claims_config import ExtractClaimsConfig
 from graphrag.config.models.extract_graph_config import ExtractGraphConfig
 from graphrag.config.models.extract_graph_nlp_config import ExtractGraphNLPConfig
 from graphrag.config.models.global_search_config import GlobalSearchConfig
+from graphrag.config.models.hypergraph_config import HypergraphConfig
 from graphrag.config.models.local_search_config import LocalSearchConfig
 from graphrag.config.models.prune_graph_config import PruneGraphConfig
 from graphrag.config.models.reporting_config import ReportingConfig
@@ -209,6 +210,12 @@ class GraphRagConfig(BaseModel):
         default=ClusterGraphConfig(),
     )
     """The cluster graph configuration to use."""
+
+    hypergraph: HypergraphConfig = Field(
+        description="The hypergraph extraction configuration to use.",
+        default=HypergraphConfig(),
+    )
+    """The hypergraph extraction configuration to use."""
 
     extract_claims: ExtractClaimsConfig = Field(
         description="The claim extraction configuration to use.",

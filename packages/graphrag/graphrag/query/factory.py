@@ -15,6 +15,8 @@ from graphrag.data_model.covariate import Covariate
 from graphrag.data_model.entity import Entity
 from graphrag.data_model.relationship import Relationship
 from graphrag.data_model.text_unit import TextUnit
+from graphrag.hypergraph.hyperedge import HyperEdge
+from graphrag.hypergraph.retrieval import HypergraphRetriever
 from graphrag.query.context_builder.entity_extraction import EntityVectorStoreKey
 from graphrag.query.structured_search.basic_search.basic_context import (
     BasicSearchContext,
@@ -28,6 +30,7 @@ from graphrag.query.structured_search.global_search.community_context import (
     GlobalCommunityContext,
 )
 from graphrag.query.structured_search.global_search.search import GlobalSearch
+from graphrag.query.structured_search.hypergraph_search.search import HypergraphSearch
 from graphrag.query.structured_search.local_search.mixed_context import (
     LocalSearchMixedContext,
 )
@@ -272,4 +275,38 @@ def get_basic_search_engine(
             "max_context_tokens": bs_config.max_context_tokens,
         },
         callbacks=callbacks,
+    )
+
+
+def get_hypergraph_search_engine(
+    config: GraphRagConfig,
+    entities: list[Entity],
+    hyperedges: list[HyperEdge],
+    hyperedge_embedding_store: VectorStore,
+    response_type: str,
+    system_prompt: str | None = None,
+    callbacks: list[QueryCallbacks] | None = None,
+) -> HypergraphSearch:
+    """Create a hypergraph search engine for local-search mode."""
+    model_settings = config.get_completion_model_config(
+        config.local_search.completion_model_id
+    )
+    model = create_completion(model_settings)
+    embedding_settings = config.get_embedding_model_config(
+        config.local_search.embedding_model_id
+    )
+    embedding_model = create_embedding(embedding_settings)
+    retriever = HypergraphRetriever(
+        hyperedges=hyperedges,
+        entities=entities,
+        hyperedge_embeddings=hyperedge_embedding_store,
+        text_embedder=embedding_model,
+    )
+    return HypergraphSearch(
+        model=model,
+        retriever=retriever,
+        response_type=response_type,
+        system_prompt=system_prompt,
+        callbacks=callbacks,
+        model_params=model_settings.call_args,
     )

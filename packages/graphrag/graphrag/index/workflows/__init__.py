@@ -24,6 +24,9 @@ from .create_final_documents import (
 from .create_final_text_units import (
     run_workflow as run_create_final_text_units,
 )
+from .create_hyperedges import (
+    run_workflow as run_create_hyperedges,
+)
 from .extract_covariates import (
     run_workflow as run_extract_covariates,
 )
@@ -81,6 +84,7 @@ PipelineFactory.register_all({  # noqa: RUF067
     "create_communities": run_create_communities,
     "create_community_reports_text": run_create_community_reports_text,
     "create_community_reports": run_create_community_reports,
+    "create_hyperedges": run_create_hyperedges,
     "extract_covariates": run_extract_covariates,
     "create_final_documents": run_create_final_documents,
     "create_final_text_units": run_create_final_text_units,

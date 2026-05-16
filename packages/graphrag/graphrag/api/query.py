@@ -29,6 +29,7 @@ from graphrag.callbacks.query_callbacks import QueryCallbacks
 from graphrag.config.embeddings import (
     community_full_content_embedding,
     entity_description_embedding,
+    hyperedge_event_embedding,
     text_unit_text_embedding,
 )
 from graphrag.config.models.graph_rag_config import GraphRagConfig
@@ -37,12 +38,14 @@ from graphrag.query.factory import (
     get_basic_search_engine,
     get_drift_search_engine,
     get_global_search_engine,
+    get_hypergraph_search_engine,
     get_local_search_engine,
 )
 from graphrag.query.indexer_adapters import (
     read_indexer_communities,
     read_indexer_covariates,
     read_indexer_entities,
+    read_indexer_hyperedges,
     read_indexer_relationships,
     read_indexer_report_embeddings,
     read_indexer_reports,
@@ -201,6 +204,7 @@ async def local_search(
     query: str,
     callbacks: list[QueryCallbacks] | None = None,
     verbose: bool = False,
+    hyperedges: pd.DataFrame | None = None,
 ) -> tuple[
     str | dict[str, Any] | list[dict[str, Any]],
     str | list[pd.DataFrame] | dict[str, pd.DataFrame],
@@ -245,6 +249,7 @@ async def local_search(
         text_units=text_units,
         relationships=relationships,
         covariates=covariates,
+        hyperedges=hyperedges,
         community_level=community_level,
         response_type=response_type,
         query=query,
@@ -269,6 +274,7 @@ def local_search_streaming(
     query: str,
     callbacks: list[QueryCallbacks] | None = None,
     verbose: bool = False,
+    hyperedges: pd.DataFrame | None = None,
 ) -> AsyncGenerator:
     """Perform a local search and return the context data and response via a generator.
 
@@ -293,15 +299,45 @@ def local_search_streaming(
     msg = f"Vector Store Args: {redact(config.vector_store.model_dump())}"
     logger.debug(msg)
 
+    entities_ = read_indexer_entities(entities, communities, community_level)
+    if config.local_search.retrieval_mode == "hypergraph":
+        if hyperedges is None or hyperedges.empty:
+            msg = (
+                "Hypergraph retrieval_mode requires hyperedges output. "
+                "Enable hypergraph indexing and re-run `graphrag index`."
+            )
+            raise ValueError(msg)
+        hyperedge_embedding_store = get_embedding_store(
+            config=config.vector_store,
+            embedding_name=hyperedge_event_embedding,
+        )
+        prompt = (
+            load_search_prompt(config.local_search.hypergraph_prompt)
+            if config.local_search.hypergraph_prompt
+            else None
+        )
+        search_engine = get_hypergraph_search_engine(
+            config=config,
+            entities=entities_,
+            hyperedges=read_indexer_hyperedges(hyperedges),
+            hyperedge_embedding_store=hyperedge_embedding_store,
+            response_type=response_type,
+            system_prompt=prompt,
+            callbacks=callbacks,
+        )
+        return search_engine.stream_search(
+            query=query,
+            top_k_hyperedges=config.local_search.top_k_hyperedges,
+            hypergraph_expansion_depth=config.local_search.hypergraph_expansion_depth,
+            hypergraph_max_context_hyperedges=config.local_search.hypergraph_max_context_hyperedges,
+        )
+
     description_embedding_store = get_embedding_store(
         config=config.vector_store,
         embedding_name=entity_description_embedding,
     )
-
-    entities_ = read_indexer_entities(entities, communities, community_level)
     covariates_ = read_indexer_covariates(covariates) if covariates is not None else []
     prompt = load_search_prompt(config.local_search.prompt)
-
     logger.debug("Executing streaming local search query: %s", query)
     search_engine = get_local_search_engine(
         config=config,

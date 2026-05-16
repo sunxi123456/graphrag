@@ -7,7 +7,7 @@ Ideally this is just a straight read-through into the object model.
 """
 
 import logging
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pandas as pd
 from graphrag_vectors import VectorStore
@@ -18,6 +18,7 @@ from graphrag.data_model.covariate import Covariate
 from graphrag.data_model.entity import Entity
 from graphrag.data_model.relationship import Relationship
 from graphrag.data_model.text_unit import TextUnit
+from graphrag.hypergraph.hyperedge import HyperEdge
 from graphrag.query.input.loaders.dfs import (
     read_communities,
     read_community_reports,
@@ -195,6 +196,12 @@ def read_indexer_communities(
         children_col="children",
         attributes_cols=None,
     )
+
+
+def read_indexer_hyperedges(final_hyperedges: pd.DataFrame) -> list[HyperEdge]:
+    """Read hyperedges from indexing outputs."""
+    records = final_hyperedges.reset_index(drop=True).to_dict("records")
+    return [HyperEdge.from_dict(cast("dict[str, Any]", record)) for record in records]
 
 
 def embed_community_reports(

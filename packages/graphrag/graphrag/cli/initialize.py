@@ -29,6 +29,9 @@ from graphrag.prompts.query.global_search_map_system_prompt import MAP_SYSTEM_PR
 from graphrag.prompts.query.global_search_reduce_system_prompt import (
     REDUCE_SYSTEM_PROMPT,
 )
+from graphrag.prompts.query.hypergraph_search_system_prompt import (
+    HYPERGRAPH_LOCAL_SEARCH_SYSTEM_PROMPT,
+)
 from graphrag.prompts.query.local_search_system_prompt import LOCAL_SEARCH_SYSTEM_PROMPT
 from graphrag.prompts.query.question_gen_system_prompt import QUESTION_SYSTEM_PROMPT
 
@@ -91,6 +94,7 @@ def initialize_project_at(
         "global_search_reduce_system_prompt": REDUCE_SYSTEM_PROMPT,
         "global_search_knowledge_system_prompt": GENERAL_KNOWLEDGE_INSTRUCTION,
         "local_search_system_prompt": LOCAL_SEARCH_SYSTEM_PROMPT,
+        "hypergraph_search_system_prompt": HYPERGRAPH_LOCAL_SEARCH_SYSTEM_PROMPT,
         "basic_search_system_prompt": BASIC_SEARCH_SYSTEM_PROMPT,
         "question_gen_system_prompt": QUESTION_SYSTEM_PROMPT,
     }

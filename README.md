@@ -29,6 +29,30 @@ To learn more about GraphRAG and how it can be used to enhance your LLM's abilit
 
 To get started with the GraphRAG system we recommend trying the [command line quickstart](https://microsoft.github.io/graphrag/get_started/).
 
+## Hypergraph mode (experimental)
+
+GraphRAG now supports an optional hypergraph layer for event-centric retrieval.
+
+Example agriculture-oriented settings:
+
+```yaml
+hypergraph:
+  enabled: true
+  grouping_strategy: "chunk" # or "document"
+
+local_search:
+  retrieval_mode: "hypergraph"
+  top_k_hyperedges: 8
+  hypergraph_expansion_depth: 1
+  hypergraph_max_context_hyperedges: 25
+```
+
+And query-time overrides:
+
+```bash
+graphrag query --method local --retrieval-mode hypergraph --top-k-hyperedges 8 --hypergraph-expansion-depth 1 "What happened in field A after fungicide application?"
+```
+
 ## Repository Guidance
 
 This repository presents a methodology for using knowledge graph memory structures to enhance LLM outputs. Please note that the provided code serves as a demonstration and is not an officially supported Microsoft offering.

@@ -48,9 +48,14 @@ def index_cli(
     cache: bool,
     dry_run: bool,
     skip_validation: bool,
+    hypergraph: bool,
+    hypergraph_grouping_strategy: str | None,
 ):
     """Run the pipeline with the given config."""
-    config = load_config(root_dir=root_dir)
+    cli_overrides = _build_hypergraph_overrides(
+        hypergraph, hypergraph_grouping_strategy
+    )
+    config = load_config(root_dir=root_dir, cli_overrides=cli_overrides)
     _run_index(
         config=config,
         method=method,
@@ -68,10 +73,16 @@ def update_cli(
     verbose: bool,
     cache: bool,
     skip_validation: bool,
+    hypergraph: bool,
+    hypergraph_grouping_strategy: str | None,
 ):
     """Run the pipeline with the given config."""
+    cli_overrides = _build_hypergraph_overrides(
+        hypergraph, hypergraph_grouping_strategy
+    )
     config = load_config(
         root_dir=root_dir,
+        cli_overrides=cli_overrides,
     )
 
     _run_index(
@@ -133,3 +144,16 @@ def _run_index(
     encountered_errors = any(output.error is not None for output in outputs)
 
     sys.exit(1 if encountered_errors else 0)
+
+
+def _build_hypergraph_overrides(
+    hypergraph: bool,
+    hypergraph_grouping_strategy: str | None,
+) -> dict:
+    overrides: dict[str, dict[str, bool | str]] = {}
+    enable_hypergraph = hypergraph or hypergraph_grouping_strategy is not None
+    if enable_hypergraph:
+        overrides["hypergraph"] = {"enabled": enable_hypergraph}
+        if hypergraph_grouping_strategy is not None:
+            overrides["hypergraph"]["grouping_strategy"] = hypergraph_grouping_strategy
+    return overrides

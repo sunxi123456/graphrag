@@ -7,6 +7,7 @@ import os
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal
 
 import typer
 
@@ -184,7 +185,7 @@ def _index_cli(
         "--hypergraph/--no-hypergraph",
         help="Enable hypergraph extraction and indexing.",
     ),
-    hypergraph_grouping_strategy: str | None = typer.Option(
+    hypergraph_grouping_strategy: Literal["chunk", "document"] | None = typer.Option(
         None,
         "--hypergraph-grouping-strategy",
         help="Hypergraph grouping strategy to use (chunk or document).",
@@ -246,7 +247,7 @@ def _update_cli(
         "--hypergraph/--no-hypergraph",
         help="Enable hypergraph extraction and indexing.",
     ),
-    hypergraph_grouping_strategy: str | None = typer.Option(
+    hypergraph_grouping_strategy: Literal["chunk", "document"] | None = typer.Option(
         None,
         "--hypergraph-grouping-strategy",
         help="Hypergraph grouping strategy to use (chunk or document).",

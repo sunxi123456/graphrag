@@ -268,7 +268,7 @@ class LocalSearchDefaults:
     top_k_relationships: int = 10
     max_context_tokens: int = 12_000
     retrieval_mode: str = "graph"
-    hypergraph_prompt: None = None
+    hypergraph_prompt: str | None = None
     top_k_hyperedges: int = 8
     hypergraph_expansion_depth: int = 1
     hypergraph_max_context_hyperedges: int = 25

@@ -5,6 +5,7 @@
 
 from collections import defaultdict
 from hashlib import sha1
+import json
 from typing import Literal
 
 import pandas as pd
@@ -66,11 +67,10 @@ def build_hyperedges(
         if len(member_node_ids) < 2:
             continue
 
-        confidence = (
-            sum(relationship_weights) / len(relationship_weights)
-            if relationship_weights
-            else 0.5
-        )
+        if relationship_weights:
+            confidence = sum(relationship_weights) / len(relationship_weights)
+        else:
+            confidence = 0.5
         location = _extract_location(document_row)
         timestamp = (
             str(document_row.get("creation_date"))
@@ -140,7 +140,17 @@ def _stable_hyperedge_id(
     chunk_ids: list[str],
     document_id: str | None,
 ) -> str:
-    payload = f"{grouping_key}|{document_id}|{','.join(member_node_ids)}|{','.join(chunk_ids)}"
+    payload = json.dumps(
+        {
+            "grouping_key": grouping_key,
+            "document_id": document_id,
+            "member_node_ids": member_node_ids,
+            "chunk_ids": chunk_ids,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
     return sha1(payload.encode("utf-8"), usedforsecurity=False).hexdigest()
 
 

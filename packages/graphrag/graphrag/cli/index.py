@@ -151,8 +151,9 @@ def _build_hypergraph_overrides(
     hypergraph_grouping_strategy: str | None,
 ) -> dict:
     overrides: dict[str, dict[str, bool | str]] = {}
-    if hypergraph or hypergraph_grouping_strategy is not None:
-        overrides["hypergraph"] = {"enabled": hypergraph}
+    enable_hypergraph = hypergraph or hypergraph_grouping_strategy is not None
+    if enable_hypergraph:
+        overrides["hypergraph"] = {"enabled": enable_hypergraph}
         if hypergraph_grouping_strategy is not None:
             overrides["hypergraph"]["grouping_strategy"] = hypergraph_grouping_strategy
     return overrides

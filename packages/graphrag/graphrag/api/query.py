@@ -301,7 +301,7 @@ def local_search_streaming(
 
     entities_ = read_indexer_entities(entities, communities, community_level)
     if config.local_search.retrieval_mode == "hypergraph":
-        if hyperedges is None or len(hyperedges) == 0:
+        if hyperedges is None or hyperedges.empty:
             msg = (
                 "Hypergraph retrieval_mode requires hyperedges output. "
                 "Enable hypergraph indexing and re-run `graphrag index`."

@@ -16,11 +16,12 @@ from graphrag_vectors import (
 )
 
 
-class _FakeEmbeddingModel:
+class _FakeTextEmbedder:
     class _Result:
         first_embedding = (1.0, 0.0, 0.0)
 
-    def embedding(self, input: list[str]):
+    def embedding(self, texts: list[str] | None = None, **kwargs):
+        del texts, kwargs
         return self._Result()
 
 
@@ -135,7 +136,7 @@ def test_build_hyperedges_and_retrieve_context():
             Entity(id="e3", short_id="3", title="blast-disease"),
         ],
         hyperedge_embeddings=vector_store,
-        text_embedder=_FakeEmbeddingModel(),
+        text_embedder=_FakeTextEmbedder(),
     )
 
     result = retriever.retrieve(

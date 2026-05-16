@@ -84,7 +84,7 @@ class HypergraphRetriever:
         ])
         nodes_df = pd.DataFrame([
             {
-                "id": node.short_id if node.short_id else node.id,
+                "id": node.short_id or node.id,
                 "entity_id": node.id,
                 "entity": node.title,
                 "description": node.description or "",
